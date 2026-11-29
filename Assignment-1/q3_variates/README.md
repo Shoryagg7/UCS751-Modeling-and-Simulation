@@ -1,124 +1,54 @@
-# Q3 — Non-Uniform Random Variate Generation  `[3 marks]`
+# Q3 — Non-Uniform Random Variate Generation
 
-[← back to index](../README.md) · code: [`q3.py`](q3.py) · output: [`outputs/output.txt`](outputs/output.txt)
+**Question.** $U = \lbrace 0.20, 0.75, 0.40, 0.85, 0.15\rbrace$. (a) Inverse transform for Exponential(mean 5); three IATs from $U_1..U_3$. (b) Composition: 65% $U[2,6]$, 35% Exponential(mean 10); one service time from $(U_4, U_5)$. (c) Acceptance–rejection for $f(x) = 3x^2$ on $[0,1]$ with $g(x) = 1$: tightest $c$ and the expected uniforms per variate.
 
-## Question
+I use $X = F^{-1}(U)$ exactly, i.e. $-\beta\ln(1-U)$, in both (a) and (b). The equivalent shortcut $-\beta\ln U$ is shown for reference.
 
-Using the uniform stream $U = \lbrace 0.20,\ 0.75,\ 0.40,\ 0.85,\ 0.15\rbrace$:
+## (a) Inverse transform
 
-**a)** *Inverse transform:* derive the generator for an Exponential distribution with mean 5 min ($\lambda = 0.2$/min) and generate 3 inter-arrival times from $U_1, U_2, U_3$.
-**b)** *Composition:* 65% of tickets are standard, with time $\sim U[2,6]$; 35% are complex, with time $\sim$ Exponential(mean 10). Generate one service time from $(U_4, U_5)$.
-**c)** *Acceptance–rejection:* generate from $f(x) = 3x^2$ on $[0,1]$ with proposal $g(x) = 1$. Find the tightest $c$ and the expected number of uniforms per accepted variate.
+$$F(x) = 1 - e^{-0.2x} = U \ \Rightarrow\ \boxed{X = -5\ln(1-U)}$$
 
-**Convention used throughout:** $X = F^{-1}(U)$ exactly, i.e. $X = -\beta\ln(1-U)$ for an exponential with mean $\beta$. The equivalent shortcut $X = -\beta\ln U$ (valid because $1-U$ is also $U(0,1)$) is shown alongside for reference, but the answers use $\ln(1-U)$ in both (a) and (b).
+| i | $U_i$ | $X_i = -5\ln(1-U_i)$ | alt. $-5\ln U_i$ |
+|---|---|---|---|
+| 1 | 0.20 | $-5\ln 0.80 =$ **1.1157** | 8.0472 |
+| 2 | 0.75 | $-5\ln 0.25 =$ **6.9315** | 1.4384 |
+| 3 | 0.40 | $-5\ln 0.60 =$ **2.5541** | 4.5815 |
 
----
+## (b) Composition
 
-## (a) Inverse transform — Exponential(mean 5)
+$f(x) = 0.65\,f_{U[2,6]}(x) + 0.35\,f_{Exp(10)}(x)$. If $U_4 \le 0.65$ the ticket is standard and $X = 2 + 4U_5$; otherwise $X = -10\ln(1 - U_5)$.
 
-PDF and CDF with $\lambda = 1/5 = 0.2$:
+$U_4 = 0.85 > 0.65$, so the ticket is **complex**:
 
-$$f(x) = \lambda e^{-\lambda x},\qquad F(x) = 1 - e^{-\lambda x},\quad x \ge 0$$
+$$X = -10\ln(0.85) = \mathbf{1.6252\ min}\quad(\text{alt. } -10\ln 0.15 = 18.9712)$$
 
-Set $U = F(X)$ and solve for $X$:
+## (c) Acceptance–rejection
 
-$$U = 1 - e^{-\lambda X}\ \Rightarrow\ e^{-\lambda X} = 1 - U\ \Rightarrow\ X = -\frac{1}{\lambda}\ln(1-U) = \boxed{-5\ln(1-U)}$$
+$$c = \max_{[0,1]}\frac{f(x)}{g(x)} = 3x^2\big|_{x=1} = \mathbf{3}$$
 
-This works because $P(X \le x) = P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)$.
+**Algorithm:** take $Y = U_1$ and accept it if $U_2 \le f(Y)/(c\,g(Y)) = Y^2$; otherwise repeat. $P(\text{accept}) = \int_0^1 y^2\,dy = 1/3$, so the number of trials is Geometric(1/3):
 
-| $i$ | $U_i$ | $1-U_i$ | $X_i = -5\ln(1-U_i)$ | *alt.* $-5\ln U_i$ |
-|---|---|---|---|---|
-| 1 | 0.20 | 0.80 | $-5(-0.22314) =$ **1.1157 min** | 8.0472 |
-| 2 | 0.75 | 0.25 | $-5(-1.38629) =$ **6.9315 min** | 1.4384 |
-| 3 | 0.40 | 0.60 | $-5(-0.51083) =$ **2.5541 min** | 4.5815 |
+$$E[\text{trials}] = c = \mathbf{3},\qquad E[\text{uniforms}] = 2c = \mathbf{6}\ (\text{two uniforms per trial})$$
 
-The resulting arrival clock times are $1.1157,\ 8.0472,\ 10.6013$ min. (Under the shortcut convention the three IATs would be 8.0472, 1.4384 and 4.5815. Both are valid exponential variates; they are just different realisations.)
-
-## (b) Composition — mixed ticket types
-
-The service-time density is a mixture:
-
-$$f(x) = 0.65\,f_1(x) + 0.35\,f_2(x),\qquad f_1 = U[2,6] = \tfrac14\ \text{on } [2,6],\qquad f_2(x) = \tfrac{1}{10}e^{-x/10}$$
-
-**Algorithm** (the first uniform picks the component, the second generates from it):
-
-1. If $U_4 \le 0.65$: standard ticket, $X = 2 + 4U_5$ (inverse transform of $U[2,6]$).
-2. Else: complex ticket, $X = -10\ln(1-U_5)$ (inverse transform of Exp(mean 10)).
-
-**Generation:** $U_4 = 0.85 > 0.65$, so this is a **complex** ticket:
-
-$$X = -10\ln(1 - 0.15) = -10\ln(0.85) = -10(-0.162519) = \mathbf{1.6252\ min}$$
-
-(With the $-10\ln U$ convention this would be $-10\ln 0.15 = 18.9712$ min. If $U_4$ had been $\le 0.65$ the answer would have been $2 + 4(0.15) = 2.6$ min.) The mixture mean is $0.65 \times 4 + 0.35 \times 10 = 6.1$ min.
-
-## (c) Acceptance–rejection for $f(x) = 3x^2$ on $[0,1]$
-
-**Tightest constant.** We need $f(x) \le c\,g(x)$ for all $x \in [0,1]$, with $g(x) = 1$:
-
-$$c = \max_{0 \le x \le 1}\frac{f(x)}{g(x)} = \max_{0 \le x \le 1} 3x^2 = 3 \quad(\text{at } x = 1)\qquad\Rightarrow\qquad \mathbf{c = 3}$$
-
-Any $c < 3$ would violate $f \le cg$ near $x = 1$; any larger $c$ only wastes trials.
-
-**Algorithm**
-
-1. Generate $Y = U_1 \sim g = U(0,1)$ and an independent $U_2 \sim U(0,1)$.
-2. If $U_2 \le \dfrac{f(Y)}{c\,g(Y)} = \dfrac{3Y^2}{3} = Y^2$, **accept** $X = Y$; otherwise **reject** and return to step 1.
-
-**Efficiency.** The acceptance probability per trial is
-
-$$P(\text{accept}) = \int_0^1 P\big(U_2 \le y^2\big)\,g(y)\,dy = \int_0^1 y^2\,dy = \frac13 = \frac1c$$
-
-The number of trials $N$ until the first acceptance is Geometric($p = 1/c$):
-
-$$E[N] = c = \mathbf{3\ \text{trials per accepted variate}},\qquad \text{Var}(N) = \frac{1-p}{p^2} = 6$$
-
-Each trial consumes **two** uniforms ($U_1$ for the candidate, $U_2$ for the test), so
-
-$$E[\text{uniforms per accepted variate}] = 2c = \mathbf{6}$$
-
-| quantity | value |
-|---|---|
-| tightest bound $c$ | **3** |
-| acceptance probability $1/c$ | 0.3333 |
-| expected trials (proposals) per accepted variate | **$c = 3$** |
-| expected uniforms per accepted variate | **$2c = 6$** |
-
-*Trace with the given stream* (pairs $(U_1,U_2)$, $(U_3,U_4)$):
-$(0.20, 0.75)$: $0.75 \le 0.20^2 = 0.04$? No, **reject**. $(0.40, 0.85)$: $0.85 \le 0.16$? No, **reject**. $U_5$ is left over and the stream runs out before any acceptance, which shows how costly a 1-in-3 acceptance rate is. (For this $f$, inverse transform $X = U^{1/3}$ would need just 1 uniform per variate; A–R is shown here as the general technique.)
-
----
+With the given stream, both pairs $(0.20, 0.75)$ and $(0.40, 0.85)$ are rejected ($0.75 > 0.04$, $0.85 > 0.16$).
 
 ## Simulation
 
-In [`q3.py`](q3.py) I implemented the three generators (`expo`, `composition`, `accept_reject`). The script first prints the hand values above, then draws **100,000 samples from each** (seed 751) and runs a KS test against the true CDF:
+[`q3.py`](q3.py) reproduces the values above and draws 100,000 samples from each generator. All three pass a KS test against the true distribution ($p$ = 0.19, 0.35, 0.78).
 
-| Generator | True CDF used in KS |
-|---|---|
-| Exponential(mean 5) | $1 - e^{-x/5}$ |
-| Composition | $0.65\,\text{clip}\big(\frac{x-2}{4},0,1\big) + 0.35\,(1-e^{-x/10})$ |
-| A–R | $x^3$ on $[0,1]$ |
+A–R used 299,307 trials for 100,000 acceptances:
+- acceptance rate **0.3341** (theory 1/3);
+- **2.993 trials** per accepted variate (theory 3);
+- **5.986 uniforms** per accepted variate (theory 6).
 
-All three are consistent with their target distributions (KS $p$-values 0.19, 0.35 and 0.78; sample means 4.978 / 6.074 / 0.7498 vs 5 / 6.1 / 0.75).
-
-**A–R efficiency** (I counted every trial in a simple loop): **299,307 trials for 100,000 acceptances**
-
-- empirical acceptance rate **0.3341** (theory $1/c = 0.3333$)
-- **trials per acceptance 2.9931** (theory $c = 3$)
-- **uniforms per acceptance 5.9861** (theory $2c = 6$)
-
-"Trials per acceptance" (the expected number of *proposals*, $= c$) and "uniforms per acceptance" (the *random-number cost*, $= 2c$ because each proposal uses two uniforms) are different things, so I report both.
-
-![Histograms vs PDFs](outputs/q3_histograms.png)
-
-![Acceptance-rejection geometry](outputs/q3_accept_reject.png)
-
-*A–R geometry: points $(Y, cU_2)$ are uniform on the $1 \times 3$ box; those under $f(x) = 3x^2$ (area 1 of the box's 3) are accepted.*
-
-### Console output
+![histograms](outputs/q3_histograms.png)
+![A-R](outputs/q3_accept_reject.png)
 
 <!-- OUTPUT:START -->
+<details>
+<summary>Console output of <code>python q3.py</code></summary>
+
 ```text
-$ python q3_variates/q3.py
 Q3  Non-uniform random variate generation, U = [0.2, 0.75, 0.4, 0.85, 0.15] 
 
 (a) Exponential(mean 5) by inverse transform, X = -5 ln(1-U)   [alt: X = -5 ln U]
@@ -151,4 +81,9 @@ A-R efficiency: 299,307 trials for 100,000 acceptances
 
 Saved outputs/q3_histograms.png, outputs/q3_accept_reject.png
 ```
+
+</details>
 <!-- OUTPUT:END -->
+
+---
+[← back to index](../README.md) · code: [`q3.py`](q3.py) · output: [`outputs/output.txt`](outputs/output.txt)

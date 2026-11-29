@@ -1,16 +1,8 @@
-# Q4 — Petri Nets and Cellular Automata  `[3 marks]`
+# Q4 — Petri Nets and Cellular Automata
 
-[← back to index](../README.md) · code: [`q4.py`](q4.py) · output: [`outputs/output.txt`](outputs/output.txt)
+**Question.** (a) Mutex Petri net for processes A and B: give the 5-tuple and incidence matrix, and prove mutual exclusion with a place invariant. (b) Why Petri nets scale better than DFAs. (c) Rule 90 on 9 cells (periodic), starting from `[0,0,0,0,1,0,0,0,0]`: give $t = 1..3$, and explain double-buffering.
 
-## Question
-
-**a)** Processes A and B compete for one shared resource controlled by a mutex place. Give the formal 5-tuple $PN = (P, T, F, W, M_0)$, construct the incidence matrix $A$, and use a place invariant to prove that both can never be in their critical sections at the same time.
-**b)** Explain why Petri nets scale better than DFAs for modelling $n$ concurrent processes.
-**c)** Rule 90 CA: $s(i,t+1) = s(i-1,t) \oplus s(i+1,t)$, periodic boundaries, 9 cells, initial state $[0,0,0,0,1,0,0,0,0]$. Trace $t = 1, 2, 3$, and explain why synchronous updates need double-buffering.
-
----
-
-## (a) Mutual exclusion Petri net
+## (a) Mutual exclusion
 
 ```mermaid
 flowchart LR
@@ -22,22 +14,13 @@ flowchart LR
     Bx --> M
 ```
 
-Each process cycles idle → enter → critical section → exit → idle. `enter` also consumes the single mutex token, and `exit` returns it.
+- $P = \lbrace A_{idle}, A_{cs}, B_{idle}, B_{cs}, mutex\rbrace$
+- $T = \lbrace A_{enter}, A_{exit}, B_{enter}, B_{exit}\rbrace$
+- $F$ = the 12 arcs shown in the diagram
+- $W \equiv 1$
+- $M_0 = (1, 0, 1, 0, 1)$
 
-**Formal 5-tuple** $PN = (P, T, F, W, M_0)$:
-
-- $P = \lbrace A_{idle},\ A_{cs},\ B_{idle},\ B_{cs},\ mutex\rbrace$ (places)
-- $T = \lbrace A_{enter},\ A_{exit},\ B_{enter},\ B_{exit}\rbrace$ (transitions)
-- $F \subseteq (P \times T) \cup (T \times P)$ (arcs):
-
-  $F = \lbrace (A_{idle}, A_{enter}),\ (mutex, A_{enter}),\ (A_{enter}, A_{cs}),\ (A_{cs}, A_{exit}),\ (A_{exit}, A_{idle}),\ (A_{exit}, mutex),$
-  $\quad\ \ (B_{idle}, B_{enter}),\ (mutex, B_{enter}),\ (B_{enter}, B_{cs}),\ (B_{cs}, B_{exit}),\ (B_{exit}, B_{idle}),\ (B_{exit}, mutex)\rbrace$
-- $W : F \to \mathbb{N}^+$, with $W(f) = 1$ for every arc (an ordinary net)
-- $M_0 = (A_{idle}, A_{cs}, B_{idle}, B_{cs}, mutex) = (1, 0, 1, 0, 1)$: both processes idle, resource free.
-
-**Incidence matrix** $A = A^+ - A^-$ (Post − Pre), rows = places, columns = transitions; $A[p,t]$ is the net change of tokens in $p$ when $t$ fires:
-
-| $A$ | $A_{enter}$ | $A_{exit}$ | $B_{enter}$ | $B_{exit}$ |
+| $A$ = Post − Pre | $A_{enter}$ | $A_{exit}$ | $B_{enter}$ | $B_{exit}$ |
 |---|---|---|---|---|
 | $A_{idle}$ | −1 | +1 | 0 | 0 |
 | $A_{cs}$ | +1 | −1 | 0 | 0 |
@@ -45,107 +28,57 @@ Each process cycles idle → enter → critical section → exit → idle. `ente
 | $B_{cs}$ | 0 | 0 | +1 | −1 |
 | $mutex$ | −1 | +1 | −1 | +1 |
 
-**State equation.** If a firing sequence $\sigma$ leads from $M_0$ to $M$, and $\vec\sigma \in \mathbb{N}^{|T|}$ counts how often each transition fires, then
+**Proof.** Every reachable marking satisfies $M = M_0 + A\vec\sigma$. If $y^TA = 0$, then $y^TM = y^TM_0$ for all reachable $M$.
 
-$$M = M_0 + A\,\vec\sigma$$
+Take $y = (0, 1, 0, 1, 1)$. Its products with the columns of $A$ are $(+1 - 1),\ (-1 + 1),\ (+1 - 1),\ (-1 + 1)$, all 0. So
 
-**Place invariant.** A vector $y \in \mathbb{Z}^{|P|}$ with $y^{T}A = 0$ is a P-invariant. Multiplying the state equation by $y^T$:
+$$M(A_{cs}) + M(B_{cs}) + M(mutex) = y^TM_0 = 1$$
 
-$$y^{T}M = y^{T}M_0 + \underbrace{y^{T}A}_{=0}\,\vec\sigma = y^{T}M_0\qquad\text{for every reachable } M$$
+Tokens are non-negative integers, so $M(A_{cs}) + M(B_{cs}) \le 1$: **A and B are never in their critical sections together.** $\blacksquare$
 
-So the weighted token count $y^TM$ never changes. $\text{rank}(A) = 2$ (columns $A_{exit} = -A_{enter}$, $B_{exit} = -B_{enter}$), so the left null space has dimension $5 - 2 = 3$. A basis of non-negative invariants:
+The other invariants, $(1,1,0,0,0)$ and $(0,0,1,1,0)$, show that each process is always in exactly one state.
 
-| $y$ (order $A_{idle}, A_{cs}, B_{idle}, B_{cs}, mutex$) | invariant | meaning |
-|---|---|---|
-| $y_1 = (1,1,0,0,0)$ | $M(A_{idle}) + M(A_{cs}) = 1$ | A is in exactly one local state |
-| $y_2 = (0,0,1,1,0)$ | $M(B_{idle}) + M(B_{cs}) = 1$ | B is in exactly one local state |
-| $y_3 = (0,1,0,1,1)$ | $M(A_{cs}) + M(B_{cs}) + M(mutex) = 1$ | **mutual exclusion** |
+## (b) State-space explosion
 
-Check $y_3^TA = 0$ column by column:
-$A_{enter}: (+1) + (-1) = 0$; $A_{exit}: (-1) + (+1) = 0$; $B_{enter}: (+1) + (-1) = 0$; $B_{exit}: (-1) + (+1) = 0$. ✓
+A DFA has a single global state. Modelling $n$ concurrent processes therefore needs the **product** automaton, with $k^n$ states ($2^n$ for idle/cs), plus explicit transitions for every interleaving.
 
-**Proof of mutual exclusion.** For every reachable marking $M$,
+A Petri net keeps state **local**: each process has its own places, and the global state is just the token distribution. The model grows **linearly**: $2n + 1$ places and $2n$ transitions. Properties such as mutual exclusion can be proven from the incidence matrix without enumerating states.
 
-$$M(A_{cs}) + M(B_{cs}) + M(mutex) = y_3^TM_0 = 0 + 0 + 1 = 1$$
+| n | 2 | 5 | 10 | 20 | 50 |
+|---|---|---|---|---|---|
+| DFA states $2^n$ | 4 | 32 | 1,024 | 1,048,576 | $1.1 \times 10^{15}$ |
+| PN places $2n+1$ | 5 | 11 | 21 | 41 | 101 |
 
-Token counts are non-negative integers, so $M(A_{cs}) + M(B_{cs}) \le 1 - M(mutex) \le 1$. Both critical sections would need $M(A_{cs}) = M(B_{cs}) = 1$, giving a sum of 2, which is impossible. **Therefore A and B can never be in their critical sections simultaneously.** $\blacksquare$
+## (c) Rule 90
 
-The proof never enumerates states: it is one line of linear algebra, and it holds for every reachable marking. That matters for part (b).
+$s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$
 
-## (b) Why Petri nets scale better than DFAs
-
-A DFA has **one global state** at a time. To model $n$ concurrent processes with a DFA you must build the **product automaton**: its states are all tuples of local states, so $|Q| = \prod_i |Q_i| = k^n$ for $k$ local states each. With $k = 2$ (idle/cs) that is $2^n$ states, and every interleaving of independent moves needs its own explicit transitions. Adding one process doubles the model, which is the **state-space explosion**.
-
-A Petri net instead represents **distributed, local state**: each process has its own places, a transition touches only its own input and output places, and the global state is simply the marking (token distribution). Concurrency is native: independent transitions are enabled together without enumerating their interleavings. The net's **size grows linearly**: for $n$ processes sharing one mutex there are $2n + 1$ places, $2n$ transitions and $6n$ arcs. Properties can be proven **structurally** from the $(2n+1) \times 2n$ incidence matrix (e.g. the invariant $\sum_j M(P_{j,cs}) + M(mutex) = 1$ proves mutual exclusion for any $n$) without building the state space. Petri nets also compose: adding a process adds a fixed-size subnet plus arcs to the shared place.
-
-| $n$ | DFA states $2^n$ | PN places $2n+1$ | PN transitions $2n$ |
-|---|---|---|---|
-| 2 | 4 | 5 | 4 |
-| 5 | 32 | 11 | 10 |
-| 10 | 1,024 | 21 | 20 |
-| 20 | 1,048,576 | 41 | 40 |
-| 50 | $1.13 \times 10^{15}$ | 101 | 100 |
-
-(A PN's *reachability graph* can still be large, but the *model* stays small and many questions are answered without exploring it.)
-
-## (c) Rule 90 cellular automaton
-
-$s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$, cells $i = 0..8$, periodic: $s(-1) \equiv s(8)$, $s(9) \equiv s(0)$.
-
-**$t = 0 \to 1$** (only cell 4 is 1, so cells 3 and 5 each have exactly one live neighbour):
-
-| $i$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|---|
-| $s(i-1,0)$ | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| $s(i+1,0)$ | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| $s(i,1)$ = XOR | 0 | 0 | 0 | **1** | 0 | **1** | 0 | 0 | 0 |
-
-**$t = 1 \to 2$**: $s(2) = s(1)\oplus s(3) = 0\oplus1 = 1$; $s(4) = s(3)\oplus s(5) = 1\oplus1 = 0$; $s(6) = s(5)\oplus s(7) = 1\oplus0 = 1$; all others 0.
-**$t = 2 \to 3$**: $s(1) = 0\oplus1 = 1$; $s(3) = s(2)\oplus s(4) = 1\oplus0 = 1$; $s(5) = s(4)\oplus s(6) = 0\oplus1 = 1$; $s(7) = s(6)\oplus s(8) = 1\oplus0 = 1$.
-
-| $t$ | state |
+| t | state |
 |---|---|
-| 0 | `[0, 0, 0, 0, 1, 0, 0, 0, 0]` |
-| 1 | **`[0, 0, 0, 1, 0, 1, 0, 0, 0]`** |
-| 2 | **`[0, 0, 1, 0, 0, 0, 1, 0, 0]`** |
-| 3 | **`[0, 1, 0, 1, 0, 1, 0, 1, 0]`** |
+| 0 | `[0,0,0,0,1,0,0,0,0]` |
+| 1 | **`[0,0,0,1,0,1,0,0,0]`** (cells 3 and 5: 0 ⊕ 1 = 1; cell 4: 0 ⊕ 0 = 0) |
+| 2 | **`[0,0,1,0,0,0,1,0,0]`** |
+| 3 | **`[0,1,0,1,0,1,0,1,0]`** |
 
-This is the start of the Sierpiński (Pascal's triangle mod 2) pattern. At $t = 4$ the pattern reaches cells 0 and 8, and after that it wraps round the periodic ring.
-
-**Why double-buffering?** A CA is **synchronous**: every cell at $t+1$ must be computed from the *complete old* configuration at $t$. If we overwrite cells in place while sweeping left to right, then when cell $i$ is updated its left neighbour $i-1$ already holds its **$t+1$ value**, so the rule actually evaluated is $s(i-1, t+1) \oplus s(i+1, t)$, a different (sequential, order-dependent) dynamical system. Concretely, at $t = 0 \to 1$: cell 3 becomes 1; then cell 4 reads the *new* $s(3) = 1$ and computes $1 \oplus 0 = 1$, although the correct value is $0 \oplus 0 = 0$. The error then cascades round the ring:
-
-| $t$ | correct (two buffers) | in-place sweep (wrong) |
-|---|---|---|
-| 1 | `[0,0,0,1,0,1,0,0,0]` | `[0,0,0,1,1,1,1,1,1]` |
-| 2 | `[0,0,1,0,0,0,1,0,0]` | `[1,1,0,1,0,1,0,1,0]` |
-| 3 | `[0,1,0,1,0,1,0,1,0]` | `[1,1,0,0,1,1,0,0,1]` |
-
-The fix is to keep two arrays: read only from `old`, write only to `new`, then swap (`old, new = new, old`). This keeps the update order-independent, which is also what makes CAs easy to parallelise. In NumPy, `np.roll(s, 1) ^ np.roll(s, -1)` builds a new array, so it is double-buffered automatically.
-
----
+**Double-buffering:** all cells must update from the *old* state at the same time. If I overwrite the array while sweeping left to right, cell $i$ reads the *new* value of cell $i-1$. For example, cell 4 at $t = 1$ would read the new $s(3) = 1$ and compute $1 \oplus 0 = 1$ instead of 0, which gives `[0,0,0,1,1,1,1,1,1]`. Reading from one array and writing to a second avoids this.
 
 ## Simulation
 
-What I did in [`q4.py`](q4.py):
+[`q4.py`](q4.py):
+- **Invariants:** builds $A$ with NumPy and finds rank 2, so the left null space is 3-dimensional (`scipy.linalg.null_space`). The three invariants above are the minimal non-negative ones.
+- **Reachability BFS:** 3 markings; the script **asserts** that $A_{cs} = B_{cs} = 1$ never happens.
+- **Random firing:** 20,000 random firings, 0 violations.
+- **Part (b):** a BFS counts exactly $2^n$ markings for $n \le 12$ independent processes.
+- **Rule 90:** prints the correct and the in-place traces, and plots both.
 
-1. **Net construction** (`mutex_net(n)`) builds the Pre/Post matrices for $n$ processes; the incidence matrix is `A = post - pre`.
-2. **Invariants:** `rank(A) = 2`, `scipy.linalg.null_space(A.T)` gives a 3-D left null space. A 0/1 search over $y$ with `y @ A == 0` returns the minimal semi-positive invariants $y_1, y_2, y_3$ above, each checked to lie in the numerical null space (residual about $10^{-16}$).
-3. **Reachability graph (BFS):** 3 markings, $M_0=(1,0,1,0,1)$, $M_1=(0,1,1,0,0)$ (A in CS), $M_2=(1,0,0,1,0)$ (B in CS), with 4 arcs. The script **asserts** that no reachable marking has $A_{cs}=B_{cs}=1$ and that $A_{cs}+B_{cs}+mutex=1$ everywhere.
-4. **Random token game:** 20,000 firings, choosing uniformly among the enabled transitions: A in CS 25.3% of steps, B 24.7%, mutex free 50.0%, **0 steps with both in CS**.
-5. **State-space growth (b):** for $n = 1..12$ a BFS on the net *without* the mutex counts exactly $2^n$ reachable markings (the DFA product states), against $2n+1$ places. With the mutex the reachable set is only $n+1$.
-6. **Rule 90:** a double-buffered `rule90` and a deliberately wrong `rule90_inplace`. Both traces are printed and match the tables above. The space-time diagrams are below.
-
-![State-space explosion](outputs/q4_state_space.png)
-
-![Rule 90](outputs/q4_rule90.png)
-
-*Left: the 9-cell ring for 12 steps (the pattern hits the edges at $t = 4$ and then wraps round). Middle: a double-buffered 129-cell run gives the Sierpiński triangle. Right: the same rule updated in place gives a completely different, wrong pattern.*
-
-### Console output
+![state space](outputs/q4_state_space.png)
+![rule 90](outputs/q4_rule90.png)
 
 <!-- OUTPUT:START -->
+<details>
+<summary>Console output of <code>python q4.py</code></summary>
+
 ```text
-$ python q4_petri_ca/q4.py
 Q4  (a) Petri net for mutual exclusion of processes A and B
 
 P  = ['A_idle', 'A_cs', 'B_idle', 'B_cs', 'mutex']
@@ -215,4 +148,9 @@ In-place: after writing cell 3 := 1, cell 4 reads the NEW s(3) = 1: 1 XOR s(5)=0
 
 Saved outputs/q4_state_space.png, outputs/q4_rule90.png
 ```
+
+</details>
 <!-- OUTPUT:END -->
+
+---
+[← back to index](../README.md) · code: [`q4.py`](q4.py) · output: [`outputs/output.txt`](outputs/output.txt)

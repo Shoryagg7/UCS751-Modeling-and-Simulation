@@ -1,0 +1,29 @@
+Q3  U = [0.25, 0.6, 0.45, 0.72, 0.9, 0.55] 
+
+(a) Box-Muller with U1 = 0.25, U2 = 0.60
+  R = sqrt(-2 ln 0.25) = sqrt(2.772589) = 1.665109
+  theta = 2 pi (0.60) = 3.769911 rad = 216 deg; cos = -0.809017, sin = -0.587785
+  Z1 = -1.3471,  Z2 = -0.9787
+  X = 50 + 8Z:  X1 = 39.2232,  X2 = 42.1702
+
+(b) Poisson(1.5) by multiplying uniforms from U3; stop when product < e^-1.5 = 0.2231
+  n = 0: U = 0.45, product = 0.45000 >= 0.2231 -> n = n + 1
+  n = 1: U = 0.72, product = 0.32400 >= 0.2231 -> n = n + 1
+  n = 2: U = 0.90, product = 0.29160 >= 0.2231 -> n = n + 1
+  n = 3: U = 0.55, product = 0.16038 < 0.2231 -> accept N = 3
+  N = 3  (4 uniforms used)
+
+(c) Weibull X = alpha (-ln(1-U))^(1/beta);  Erlang-k X = -(1/lambda) ln(U1 U2 ... Uk)
+  example alpha = 2, beta = 1.5 with U1 = 0.25: X = 2 (-ln 0.75)^(2/3) = 0.8716
+  example Erlang-3, lambda = 2 with U3..U5: X = -(1/2) ln(0.45 x 0.72 x 0.90) = 0.6162
+
+Simulation (seed 42)
+  Box-Muller N(50, 64)   mean  50.0127 (true 50.0000)  sd 8.0013 (true 8.0000)  KS p = 0.652
+  Weibull(2, 1.5)        mean   1.8058 (true 1.8055)  sd 1.2270 (true 1.2259)  KS p = 0.980
+  Erlang-3, lambda = 2   mean   1.5016 (true 1.5000)  sd 0.8711 (true 0.8660)  KS p = 0.214
+  Box-Muller corr(Z1, Z2) = +0.0007
+  Poisson(1.5): mean 1.4984, var 1.4992 (both 1.5); chi-square p = 0.515
+  average uniforms per Poisson variate = 2.4984 (theory alpha + 1 = 2.5)
+  Erlang: one log per variate vs 3 logs (sum of exponentials): max difference 1.8e-15
+
+Saved outputs/q3_variates.png
