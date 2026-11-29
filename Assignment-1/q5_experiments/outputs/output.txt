@@ -1,0 +1,51 @@
+Q5  (a) Run length for +/-80 at 95%
+  n = (z s / E)^2 = (1.96 x 620 / 80)^2 = (15.1900)^2 = 230.7361 -> 231 total runs, 191 more beyond the pilot
+  check: half-width at n=231: 1.96 x 620 / sqrt(231) = 79.954
+  (t-based iteration n = (t_(n-1) s/E)^2 converges to 234)
+  square-root law: halving E to 40 needs (1.96x620/40)^2 = 922.9 runs (4x)
+  20,000 repetitions with n =  40: P(|xbar - mu| <= 80) = 0.5819  (theory 0.5855)
+  20,000 repetitions with n = 231: P(|xbar - mu| <= 80) = 0.9506  (theory 0.9501)
+  CI xbar +/- 1.96 s/sqrt(n) at n = 231: coverage of true mean = 0.9467, mean half-width = 79.86
+  log-log slope of half-width vs n = -0.512 (theory -0.5)
+
+(b) M/M/1, lambda = 0.9, mu = 1.0, rho = 0.9, theoretical Wq = rho/(mu - lambda) = 9.000
+  Welch: 1000 replications x 4000 customers, moving-average window 2w+1 = 101
+    ensemble mean of W_j, j =    1- 100: 4.500
+    ensemble mean of W_j, j =  101- 500: 8.194
+    ensemble mean of W_j, j =  501-1000: 8.886
+    ensemble mean of W_j, j = 1001-2000: 9.183
+    ensemble mean of W_j, j = 2001-4000: 9.114
+  warm-up deletion chosen from the plot: d = 2000 customers
+  no deletion, runs of  200 customers: mean estimate 5.901 (bias -3.099, -34.4%)
+  no deletion, runs of 1000 customers: mean estimate 8.170 (bias -0.830, -9.2%)
+  Equal budget per estimate = 402,000 customers; whole procedure repeated 100 times for coverage
+  Replication-deletion: R = 10 runs x 40,200, delete 2000 from EACH run (20,000 discarded)
+  Batch means: 1 run x 402,000, delete 2000 ONCE (2,000 discarded), 400,000 kept
+  method                      1st estimate +/- half-width mean of 100  avg half  coverage lag-1 corr
+  Replication-deletion R=10             8.774 +/- 0.566          9.041     0.703       97%        nan
+  Batch means k=10                      8.821 +/- 0.701          9.040     0.664       97%     -0.166
+  Batch means k=40                      8.821 +/- 0.529          9.040     0.598       97%     -0.011
+  Batch means k=200                     8.821 +/- 0.515          9.040     0.558       94%      0.055
+
+(c) PERT network: Start -> A -> B -> End and Start -> C -> D -> End (merge at End)
+ act    (a, m, b)  PERT mean  PERT var  tri mean
+   A    (2, 5, 9)      5.167     1.361     5.333
+   B   (3, 6, 12)      6.500     2.250     7.000
+   C   (3, 6, 10)      6.167     1.361     6.333
+   D   (2, 6, 10)      6.000     1.778     6.000
+  path A-B: PERT mean 11.667, var 3.611;  exact triangular mean 12.333
+  path C-D: PERT mean 12.167, var 3.139;  exact triangular mean 12.333
+  PERT: critical path C-D, E[T] = 12.167, P(T <= 12.167) = 0.5 (normal approx)
+  Exact max of path means (triangular) = 12.333
+  Monte Carlo (200,000 runs): E[max(P1, P2)] = 13.618 +/- 0.008
+  merge-event bias = 1.284 vs exact path means, 1.451 vs PERT
+  MC P(T <= 12.167) = 0.233;  path C-D is longest in 50.5% of runs
+  PERT 95th percentile 15.08;  MC P(T <= 15.08) = 0.774
+
+(c) CRN: (s,S) = (20, 40) vs (20, 60), 120 days, Poisson(10) demand, lead time U{1..4}, 400 replications
+scheme                  E[C1]    E[C2]  E[C1-C2]  Var(C1-C2)   corr  95% CI half  var red.
+independent             65.54    64.07     1.477      14.283 -0.019        0.370      0.0%
+CRN synchronised        65.81    64.03     1.781       7.370  0.546        0.266     48.4%
+CRN single stream       65.72    64.12     1.604      10.226  0.327        0.313     28.4%
+
+Saved outputs/q5a_halfwidth.png, q5b_warmup.png, q5c_pert.png, q5c_crn.png

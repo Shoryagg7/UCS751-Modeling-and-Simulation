@@ -1,0 +1,31 @@
+Q3  Non-uniform random variate generation, U = [0.2, 0.75, 0.4, 0.85, 0.15] 
+
+(a) Exponential(mean 5) by inverse transform, X = -5 ln(1-U)   [alt: X = -5 ln U]
+  U1 = 0.20:  X = -5 ln(0.80) = -5(-0.22314) = 1.1157   [alt -5 ln(0.20) = 8.0472]
+  U2 = 0.75:  X = -5 ln(0.25) = -5(-1.38629) = 6.9315   [alt -5 ln(0.75) = 1.4384]
+  U3 = 0.40:  X = -5 ln(0.60) = -5(-0.51083) = 2.5541   [alt -5 ln(0.40) = 4.5815]
+  arrival clock times: [ 1.1157  8.0472 10.6013]
+
+(b) Composition: P(standard)=0.65 -> U[2,6];  P(complex)=0.35 -> Exp(mean 10)
+  U4 = 0.85 > 0.65 -> complex ticket
+  service time = -10 ln(1-U5) = -10 ln(0.85) = -10(-0.162519) = 1.6252 min   [alt -10 ln(0.15) = 18.9712]
+
+(c) Acceptance-rejection for f(x) = 3x^2 on [0,1], g(x) = 1
+  c = max f(x)/g(x) = f(1) = 3;  accept Y=U1 if U2 <= f(U1)/(c g(U1)) = U1^2
+  P(accept) = 1/c = 0.3333;  E[trials] = c = 3;  E[uniforms] = 2c = 6
+  Trace with the given stream (pairs (U1,U2),(U3,U4)):
+    (U1, U2) = (0.20, 0.75): U2 <= U1^2 = 0.0400? -> reject
+    (U3, U4) = (0.40, 0.85): U4 <= U3^2 = 0.1600? -> reject
+
+Simulation: 100,000 samples per generator (seed 751)
+generator              sample mean  true mean     KS D  p-value
+Exponential(mean 5)         4.9781     5.0000  0.00343    0.191  consistent
+Composition                 6.0743     6.1000  0.00295    0.349  consistent
+A-R  f(x)=3x^2              0.7498     0.7500  0.00209    0.776  consistent
+
+A-R efficiency: 299,307 trials for 100,000 acceptances
+  acceptance rate          = 0.3341  (theory 1/c = 0.3333)
+  trials per acceptance    = 2.9931  (theory c = 3)
+  uniforms per acceptance  = 5.9861  (theory 2c = 6)
+
+Saved outputs/q3_histograms.png, outputs/q3_accept_reject.png

@@ -1,0 +1,49 @@
+Q1  Single-server FIFO queue - event-driven simulation
+
+Event trace (future event list processed in time order):
+ clock  event  cust  Q(t)
+   0.0   init     -     0
+   0.0    ARR     1     0
+   3.0    ARR     2     1
+   4.0    DEP     1     0
+   5.0    ARR     3     1
+   9.0    DEP     2     0
+  10.0    ARR     4     1
+  11.0    ARR     5     2
+  12.0    DEP     3     1
+  14.0    DEP     4     0
+  15.0    ARR     6     1
+  20.0    DEP     5     0
+  21.0    ARR     7     1
+  23.0    DEP     6     0
+  23.0    ARR     8     1
+  27.0    DEP     7     0
+  30.0    DEP     8     0
+
+Hand-simulation table:
+Cust  IAT   Arr  Svc  Start   End   Wq  TiS  Idle
+   1    -     0    4      0     4    0    4     0
+   2    3     3    5      4     9    1    6     0
+   3    2     5    3      9    12    4    7     0
+   4    5    10    2     12    14    2    4     0
+   5    1    11    6     14    20    3    9     0
+   6    4    15    3     20    23    5    8     0
+   7    6    21    4     23    27    2    6     0
+   8    2    23    3     27    30    4    7     0
+ Sum              30                21   51     0
+
+Performance measures:
+  Average waiting time in queue   = 21/8 = 2.625 min
+  P(customer waits)               = 7/8 = 0.875
+  Average time in system          = 51/8 = 6.375 min
+  Server utilisation rho          = 30/30 = 1.000
+  Total server idle time          = 0 min
+  Time-average number in system L = 51/30 = 1.700
+  Offered load = mean svc / mean IAT = 3.75/3.29 = 1.14
+
+Mean queue length:
+  Time-weighted  Lq = (1/T) * integral Q(t) dt = 21/30 = 0.7000
+  Naive event average (mean of Q over 16 events) = 0.5625
+  Little's law check: lambda*Wq = (8/30)*2.625 = 0.7000
+
+Saved outputs/q1_queue_timeline.png
