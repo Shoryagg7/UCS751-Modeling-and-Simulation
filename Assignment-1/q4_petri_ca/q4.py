@@ -1,4 +1,3 @@
-"""Q4: mutual-exclusion Petri net (invariants, reachability) and Rule 90 cellular automaton."""
 import itertools, os
 from collections import deque
 import numpy as np
@@ -12,16 +11,15 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def mutex_net(n, mutex=True):
-    """n processes, each idle <-> cs; optional shared mutex place."""
     P = [f"{p}_{s}" for p in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:n] for s in ("idle", "cs")] + (["mutex"] if mutex else [])
     T = [f"{p}_{s}" for p in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:n] for s in ("enter", "exit")]
     pre, post = np.zeros((len(P), len(T)), int), np.zeros((len(P), len(T)), int)
     for k in range(n):
         i, c, e, x = 2 * k, 2 * k + 1, 2 * k, 2 * k + 1
-        pre[i, e] = post[c, e] = 1            # idle -> enter -> cs
-        pre[c, x] = post[i, x] = 1            # cs -> exit -> idle
+        pre[i, e] = post[c, e] = 1
+        pre[c, x] = post[i, x] = 1
         if mutex:
-            pre[-1, e] = post[-1, x] = 1      # enter takes the mutex, exit returns it
+            pre[-1, e] = post[-1, x] = 1
     M0 = np.array([1, 0] * n + ([1] if mutex else []))
     return P, T, pre, post, M0
 
@@ -120,11 +118,11 @@ ax.legend(); ax.grid(alpha=0.3, which="both")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "q4_state_space.png"), dpi=120)
 
 
-def rule90(s):                          # double-buffered: read old array, write a new one
+def rule90(s):
     return np.roll(s, 1) ^ np.roll(s, -1)
 
 
-def rule90_inplace(s):                  # WRONG: overwrites cells that neighbours still need
+def rule90_inplace(s):
     s, n = s.copy(), len(s)
     for i in range(n):
         s[i] = s[(i - 1) % n] ^ s[(i + 1) % n]

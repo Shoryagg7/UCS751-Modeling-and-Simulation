@@ -90,7 +90,7 @@ $(0.20, 0.75)$: $0.75 \le 0.20^2 = 0.04$? No, **reject**. $(0.40, 0.85)$: $0.85 
 
 ## Simulation
 
-[`q3.py`](q3.py) implements the three generators (`expo`, `composition`, `accept_reject`), first reproduces every hand value above, then draws **100,000 samples from each** (seed 751) and runs a KS test against the true CDF:
+In [`q3.py`](q3.py) I implemented the three generators (`expo`, `composition`, `accept_reject`). The script first prints the hand values above, then draws **100,000 samples from each** (seed 751) and runs a KS test against the true CDF:
 
 | Generator | True CDF used in KS |
 |---|---|
@@ -100,13 +100,13 @@ $(0.20, 0.75)$: $0.75 \le 0.20^2 = 0.04$? No, **reject**. $(0.40, 0.85)$: $0.85 
 
 All three are consistent with their target distributions (KS $p$-values 0.19, 0.35 and 0.78; sample means 4.978 / 6.074 / 0.7498 vs 5 / 6.1 / 0.75).
 
-**A–R efficiency** (counted trial by trial in a sequential loop): **299,307 trials for 100,000 acceptances**
+**A–R efficiency** (I counted every trial in a simple loop): **299,307 trials for 100,000 acceptances**
 
 - empirical acceptance rate **0.3341** (theory $1/c = 0.3333$)
 - **trials per acceptance 2.9931** (theory $c = 3$)
 - **uniforms per acceptance 5.9861** (theory $2c = 6$)
 
-"Trials per acceptance" (the expected number of *proposals*, $= c$) and "uniforms per acceptance" (the *random-number cost*, $= 2c$ because each proposal uses two uniforms) are reported separately, so the two are not confused.
+"Trials per acceptance" (the expected number of *proposals*, $= c$) and "uniforms per acceptance" (the *random-number cost*, $= 2c$ because each proposal uses two uniforms) are different things, so I report both.
 
 ![Histograms vs PDFs](outputs/q3_histograms.png)
 

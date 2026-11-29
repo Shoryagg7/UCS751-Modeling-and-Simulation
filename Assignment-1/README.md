@@ -1,6 +1,6 @@
 # UCS751: Modeling and Simulation — Assignment 1
 
-Each question has a complete written solution (hand-calculation tables, derivations, proofs, explanations) **and** a Python simulation that recomputes and checks every numerical part. Every number below was produced by the scripts in this repo and checked against the hand working.
+My solutions to Assignment 1. For each question I first worked the answer out by hand (tables, derivations, proofs) and then wrote a Python simulation to check the numbers. The values below come from my scripts and match my hand working.
 
 The assignment sheet is in [`Assignment-1.pdf`](Assignment-1.pdf).
 
@@ -40,7 +40,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-`run_all.py` runs the five scripts in order (about 20 s in total) and prints every result summary. Each script saves its plots as PNG files, and `run_all.py` saves the console summary to `outputs/output.txt`, both in the question's `outputs/` folder. Every script can also be run on its own, e.g. `python q2_lcg/q2.py`. All random numbers come from fixed seeds, so the output is identical on every run.
+`run_all.py` runs all five scripts one after another (takes about 20 s) and prints the results. Each script saves its plots as PNG files, and `run_all.py` saves the console summary to `outputs/output.txt`, both in the question's `outputs/` folder. Every script can also be run on its own, e.g. `python q2_lcg/q2.py`. All random numbers come from fixed seeds, so the output is identical on every run.
 
 Requirements: Python 3 with `numpy`, `scipy`, `matplotlib` only (tested with Python 3.14, NumPy 2.5, SciPy 1.18, Matplotlib 3.11).
 

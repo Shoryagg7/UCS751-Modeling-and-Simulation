@@ -85,13 +85,13 @@ $$\Rightarrow\quad X_{k+2} = (6X_{k+1} - 9X_k) \bmod 2^{31}$$
 
 Dividing by $2^{31}$ gives $9u_k - 6u_{k+1} + u_{k+2} \in \mathbb{Z}$. With $u \in [0,1)$ that integer lies strictly between $-6$ and $10$, so it takes only the **15 values $-5,\dots,9$**. Every triple therefore lies on one of **15 parallel planes** with normal $(9,-6,1)$, spaced $1/\sqrt{118} \approx 0.092$ apart. A good generator could have up to $(6 \cdot 2^{31})^{1/3} \approx 2344$. The space between the planes is never sampled. A 3-D Monte Carlo integral, a random-walk or particle simulation, or any model consuming three numbers per step sees a lattice instead of random points. Yet RANDU's 1-D histogram is flat and it passes 1-D KS and chi-square tests. Results computed with it in the 1960s–70s had to be re-checked.
 
-**Lesson:** test generators in several dimensions (serial/gap tests, spectral test, TestU01, PractRand) and use modern generators (PCG64, Mersenne Twister, Philox).
+So it's important to test generators in more than one dimension (serial/gap tests, spectral test, TestU01, PractRand) and use modern generators (PCG64, Mersenne Twister, Philox).
 
 ---
 
 ## Simulation
 
-[`q2.py`](q2.py):
+What I did in [`q2.py`](q2.py):
 
 1. **`LCG` class** with `next()` / `take(n)`. A `hull_dobell(a, c, m)` function checks the three conditions programmatically. The period is measured empirically (16).
 2. **KS test by hand**: sorts the values and builds the $D^+/D^-$ table, then cross-checks with `scipy.stats.kstest` (same $D = 0.5625$, $p = 0.0505$) and the exact critical value `scipy.stats.kstwo.ppf(0.95, 5) = 0.5633`.

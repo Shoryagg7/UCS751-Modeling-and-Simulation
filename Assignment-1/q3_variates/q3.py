@@ -1,4 +1,3 @@
-"""Q3: inverse transform, composition and acceptance-rejection variate generators."""
 import os
 import numpy as np
 from scipy import stats
@@ -12,11 +11,11 @@ U = [0.20, 0.75, 0.40, 0.85, 0.15]
 N, SEED = 100_000, 751
 
 
-def expo(u, mean):                       # inverse transform: F^-1(u) = -mean*ln(1-u)
+def expo(u, mean):
     return -mean * np.log(1 - u)
 
 
-def composition(u1, u2):                 # u1 picks the component, u2 generates from it
+def composition(u1, u2):
     return np.where(u1 <= 0.65, 2 + 4 * u2, expo(u2, 10))
 
 
@@ -25,8 +24,8 @@ def accept_reject(n, rng, c=3.0):
     for i in range(n):
         while True:
             trials += 1
-            y, v = rng.random(2)             # 2 uniforms per trial
-            if v <= 3 * y**2 / c:            # accept if U2 <= f(U1)/(c g(U1)) = U1^2
+            y, v = rng.random(2)
+            if v <= 3 * y**2 / c:
                 out[i] = y
                 break
     return out, trials

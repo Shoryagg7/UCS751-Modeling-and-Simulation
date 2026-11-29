@@ -68,7 +68,7 @@ CRN drives both policies with the **same** random inputs (the same demands, the 
 
 ## Simulation
 
-[`q5.py`](q5.py), one section per part (all seeded):
+[`q5.py`](q5.py) has one section for each part. All random numbers use fixed seeds.
 
 ### (a) Square-root law and precision check
 

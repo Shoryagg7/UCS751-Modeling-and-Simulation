@@ -1,4 +1,3 @@
-"""Q5: run-length planning, warm-up / steady-state estimation, PERT merge bias, CRN."""
 import os
 import numpy as np
 from scipy import stats
@@ -10,7 +9,6 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(751)
 
-# ---------------------------------------------------------------- (a) run length
 n0, xbar, s, E, z = 40, 3450, 620, 80, 1.96
 n_req = (z * s / E) ** 2
 n = int(np.ceil(n_req))
@@ -49,13 +47,11 @@ ax.set_title(f"Square-root law: slope = {slope:.2f}")
 ax.legend(); ax.grid(alpha=0.3, which="both")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "q5a_halfwidth.png"), dpi=120)
 
-# ---------------------------------------------------------------- (b) M/M/1 warm-up
 lam, mu = 0.9, 1.0
 Wq = lam / (mu * (mu - lam))
 
 
 def lindley(m, r, g):
-    """Queue waits W_1..W_m of r replications started empty: W_j = max(0, W_j-1 + S_j-1 - A_j)."""
     A, S = g.exponential(1 / lam, (r, m)), g.exponential(1 / mu, (r, m))
     W = np.zeros((r, m))
     for j in range(1, m):
@@ -64,7 +60,6 @@ def lindley(m, r, g):
 
 
 def batches(m, r, k, d, g, C=1000):
-    """Same recursion streamed in chunks; returns (r, k) batch means of W after deleting d."""
     B = (m - d) // k
     sums, W, sp = np.zeros((r, k)), np.zeros(r), np.zeros(r)
     for c0 in range(0, m, C):
@@ -98,7 +93,7 @@ for m in (200, 1000):
     e = Wel[:, :m].mean(1).mean()
     print(f"  no deletion, runs of {m:4d} customers: mean estimate {e:.3f} (bias {e - Wq:+.3f}, {100*(e/Wq-1):+.1f}%)")
 
-M, R, L = 100, 10, 402_000                  # equal budget: 10 x 40,200 vs 1 x 402,000 customers
+M, R, L = 100, 10, 402_000
 rd = batches(L // R, M * R, 1, d, np.random.default_rng(91))[:, 0].reshape(M, R)
 bm = batches(L, M, 200, d, np.random.default_rng(92))
 print(f"  Equal budget per estimate = {L:,} customers; whole procedure repeated {M} times for coverage")
@@ -132,7 +127,6 @@ ax[1].set_ylabel("95% CI for Wq"); ax[1].set_ylim(Wq - 2.5, Wq + 2.5)
 ax[1].set_title("100 repeated CIs per method (red = misses 9), coverage on top")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "q5b_warmup.png"), dpi=120)
 
-# ---------------------------------------------------------------- (c1) PERT merge bias
 acts = {"A": (2, 5, 9), "B": (3, 6, 12), "C": (3, 6, 10), "D": (2, 6, 10)}
 paths = {"A-B": "AB", "C-D": "CD"}
 print("\n(c) PERT network: Start -> A -> B -> End and Start -> C -> D -> End (merge at End)")
@@ -167,12 +161,10 @@ ax.axvline(Tp, color="k", ls="--"); ax.axvline(Tmc.mean(), color="C3", ls="--", 
 ax.set_xlabel("project duration"); ax.set_title("Merge-event bias: PERT underestimates E[T]"); ax.legend()
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "q5c_pert.png"), dpi=120)
 
-# ---------------------------------------------------------------- (c2) CRN for (s, S) policies
 K, cu, h, pb, Dm, days = 32.0, 3.0, 1.0, 5.0, 10, 120
 
 
 def inventory(sp, Sp, rd, rl):
-    """Periodic review (s, S), backlogging; rd draws demand, rl draws lead times."""
     I, pipe, cost = Sp, [], 0.0
     for t in range(days):
         I += sum(qq for a, qq in pipe if a == t)

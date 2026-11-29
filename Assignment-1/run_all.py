@@ -1,4 +1,3 @@
-"""Run every question's simulation; save each console summary to <q>/outputs/output.txt."""
 import os, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))

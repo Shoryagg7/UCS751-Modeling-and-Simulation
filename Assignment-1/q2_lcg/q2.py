@@ -1,4 +1,3 @@
-"""Q2: mixed LCG, Hull-Dobell check, KS test, and the RANDU lattice failure."""
 import os
 from math import gcd
 import numpy as np
@@ -75,7 +74,6 @@ ks = stats.kstest(R[:N], "uniform")
 print(f"  scipy.stats.kstest: D = {ks.statistic:.4f}, p-value = {ks.pvalue:.4f}")
 print(f"  exact critical value from scipy: D(0.05, 5) = {stats.kstwo.ppf(0.95, N):.4f}")
 
-# RANDU
 def randu(n, seed):
     x = np.empty(n, dtype=np.int64); x[0] = seed
     for k in range(1, n):
@@ -98,13 +96,13 @@ obs, _ = np.histogram(U, bins=20, range=(0, 1))
 chi = stats.chisquare(obs)
 print(f"  1-D KS:               D = {ks_r.statistic:.5f}, p = {ks_r.pvalue:.3f} -> {verdict(ks_r.pvalue)}")
 print(f"  1-D chi-sq (20 bins): X2 = {chi.statistic:.2f}, p = {chi.pvalue:.3f} -> {verdict(chi.pvalue)}")
-T = np.column_stack([U[:-2], U[1:-1], U[2:]])[::3]          # non-overlapping triples
+T = np.column_stack([U[:-2], U[1:-1], U[2:]])[::3]
 k = 9 * T[:, 0] - 6 * T[:, 1] + T[:, 2]
 planes = np.unique(np.round(k).astype(int))
 assert np.allclose(k, np.round(k))
 print(f"  9u(k) - 6u(k+1) + u(k+2) takes only the integer values {planes.tolist()}")
 print(f"  -> all {len(T):,} triples lie on {len(planes)} parallel planes, spacing 1/sqrt(118) = {1/np.sqrt(118):.4f}")
-Tc = np.random.default_rng(SEED).random((len(T), 3))         # control: PCG64
+Tc = np.random.default_rng(SEED).random((len(T), 3))
 for name, P in [("RANDU", T), ("PCG64", Tc)]:
     cnt, _ = np.histogramdd(P, bins=(20, 20, 20))
     c3 = stats.chisquare(cnt.ravel())

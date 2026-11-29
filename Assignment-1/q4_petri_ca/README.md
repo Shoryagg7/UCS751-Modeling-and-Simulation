@@ -126,7 +126,7 @@ The fix is to keep two arrays: read only from `old`, write only to `new`, then s
 
 ## Simulation
 
-[`q4.py`](q4.py):
+What I did in [`q4.py`](q4.py):
 
 1. **Net construction** (`mutex_net(n)`) builds the Pre/Post matrices for $n$ processes; the incidence matrix is `A = post - pre`.
 2. **Invariants:** `rank(A) = 2`, `scipy.linalg.null_space(A.T)` gives a 3-D left null space. A 0/1 search over $y$ with `y @ A == 0` returns the minimal semi-positive invariants $y_1, y_2, y_3$ above, each checked to lie in the numerical null space (residual about $10^{-16}$).

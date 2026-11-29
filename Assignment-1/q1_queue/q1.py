@@ -1,4 +1,3 @@
-"""Q1: event-driven simulation of a single-server FIFO queue (bank teller)."""
 import heapq, os
 import numpy as np
 import matplotlib
@@ -8,17 +7,17 @@ import matplotlib.pyplot as plt
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
 os.makedirs(OUT, exist_ok=True)
 
-IAT = [0, 3, 2, 5, 1, 4, 6, 2]   # IAT of customer 1 is "-" (arrives at t = 0)
+IAT = [0, 3, 2, 5, 1, 4, 6, 2]
 SVC = [4, 5, 3, 2, 6, 3, 4, 3]
-DEP, ARR = 0, 1                  # on a time tie, the departure is processed first
+DEP, ARR = 0, 1
 
 
 def simulate(iat, svc):
     n = len(svc)
-    fel = [(0.0, ARR, 0)]        # future event list: (time, type, customer)
+    fel = [(0.0, ARR, 0)]
     q, srv, last_dep = [], None, 0.0
     arr, st, en, idle = (np.zeros(n) for _ in range(4))
-    log = [(0.0, "init", -1, 0)]  # (clock, event, customer, Q after event)
+    log = [(0.0, "init", -1, 0)]
 
     def begin(c, clk):
         nonlocal srv, last_dep
@@ -83,7 +82,7 @@ print(f"  Naive event average (mean of Q over {len(log) - 1} events) = {naive:.4
 print(f"  Little's law check: lambda*Wq = (8/{T:.0f})*{wq.mean():.3f} = {8 / T * wq.mean():.4f}")
 
 COL = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C9"]
-keep = np.append(np.diff(t) > 0, True)          # collapse simultaneous events for plotting
+keep = np.append(np.diff(t) > 0, True)
 tp, Qp = t[keep], Q[keep]
 fig, ax = plt.subplots(2, 1, figsize=(10, 7), sharex=True, gridspec_kw={"height_ratios": [1, 1.6]})
 ax[0].step(tp, Qp, where="post", color="C0", lw=2, label="Q(t)")

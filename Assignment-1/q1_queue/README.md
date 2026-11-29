@@ -103,14 +103,14 @@ The area equals the total waiting time: every customer-minute spent waiting adds
 
 ## Simulation
 
-[`q1.py`](q1.py) is a real **event-scheduling DES**, not a loop over the table:
+I wrote [`q1.py`](q1.py) as a proper **event-scheduling simulation**, so it generates the table itself instead of just looping over it:
 
 - **Future event list (FEL):** a `heapq` priority queue of `(time, type, customer)` records. Only the first arrival is scheduled at the start. Each arrival schedules the *next* arrival (bootstrapping), and each service start schedules its own departure.
 - **Events:** `ARR` (join the queue, or seize the server if it is idle) and `DEP` (free the server and start the head of the queue). On time ties a departure is processed before an arrival (`DEP=0 < ARR=1`), which is the usual convention. It is what happens at $t=23$.
 - **Clock:** jumps from event to event, popping the earliest FEL record.
 - **Statistics:** after each event the pair (clock, $Q$) is logged. $L_q$ is the exact area $\sum Q(t_k)(t_{k+1}-t_k)/T$, and the naive event average is printed next to it.
 
-All the hand values in (a) and (b) are reproduced exactly: waits `0 1 4 2 3 5 2 4`, $\bar W_q = 2.625$, $P(\text{wait}) = 0.875$, $\bar T = 6.375$, $\rho = 1.000$, idle time 0.
+The simulation gives exactly the same values as my hand working in (a) and (b): waits `0 1 4 2 3 5 2 4`, $\bar W_q = 2.625$, $P(\text{wait}) = 0.875$, $\bar T = 6.375$, $\rho = 1.000$, idle time 0.
 
 ![Q(t) and Gantt timeline](outputs/q1_queue_timeline.png)
 
